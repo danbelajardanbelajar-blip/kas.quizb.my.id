@@ -31,8 +31,8 @@ if (dikirim()) {
 $daftar = semua('SELECT * FROM pengurus WHERE komunitas_id = ? ORDER BY email', [$k['id']]);
 kepala('Pengurus', 'pengurus');
 ?>
-<div class="judul"><h1>Pengurus</h1><button type="button" class="utama" data-modal="tambah">Tambah pengurus</button></div><p class="redup">Pengurus bisa mencatat iuran dan kas. Pengaturan dan langganan tetap hanya milik Anda.</p>
-<section class="kartu"><?php if (!$daftar): ?><p class="redup">Belum ada pengurus lain.</p><?php else: ?><table><tbody><?php foreach ($daftar as $p): ?><tr><td><?= h($p['email']) ?></td><td class="kanan"><form method="post"><?= csrf() ?><button class="bahaya" name="hapus" value="<?= $p['id'] ?>" data-yakin="Cabut akses pengurus ini?">Cabut akses</button></form></td></tr><?php endforeach ?></tbody></table><?php endif ?></section>
+<div class="judul"><h1>Pengurus</h1><button type="button" class="utama" data-modal="tambah"><?= ikon('tambah') ?>Tambah pengurus</button></div><p class="antar">Pengurus bisa mencatat iuran dan kas. Pengaturan dan langganan tetap hanya milik Anda.</p>
+<section class="kartu"><?php if (!$daftar): ?><?php hampa('warga', 'Belum ada pengurus lain', 'Ajak sekretaris atau ketua RT dengan email Google mereka.') ?><?php else: ?><table><tbody><?php foreach ($daftar as $p): ?><tr><td><?= h($p['email']) ?></td><td class="kanan"><form method="post"><?= csrf() ?><button class="bahaya kecil" name="hapus" value="<?= $p['id'] ?>" data-yakin="Cabut akses pengurus ini?">Cabut akses</button></form></td></tr><?php endforeach ?></tbody></table><?php endif ?></section>
 <?php modalBuka('tambah', 'Tambah pengurus') ?><form method="post" class="isian satu"><?= csrf() ?><label>Email Google<input type="email" name="email" autofocus required maxlength="190" autocapitalize="none" spellcheck="false"></label><button class="utama">Beri akses</button></form>
 <?php modalTutup() ?>
 <?php kaki();

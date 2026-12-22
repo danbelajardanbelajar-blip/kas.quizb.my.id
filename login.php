@@ -57,12 +57,14 @@ if ($kirim && ($_POST['aksi'] ?? '') === 'demo') {
     ke('https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => env('GOOGLE_CLIENT_ID'), 'redirect_uri' => url('login.php'),
         'response_type' => 'code', 'scope' => 'openid email profile', 'state' => $_SESSION['oauth'], 'prompt' => 'select_account']));
 }
-kepala('Masuk', '', true);
+kepala('Masuk', 'masuk', true);
 ?>
-<section class="kartu"><div class="tengah"><img src="assets/ikon.svg" alt="" width="56" height="56"><h1>Masuk ke <?= APP_NAMA ?></h1></div>
+<section class="kartu"><img src="assets/ikon.svg" alt="" width="52" height="52"><h1>Masuk ke <?= APP_NAMA ?></h1><p class="antar">Catat iuran dan kas RT/RW di satu tempat.</p>
 <?php if ($gagal): ?><p class="pesan gagal" role="alert"><?= h($gagal) ?></p><?php endif ?>
-<?php if ($google): ?><form method="post" action="login.php" class="isian satu"><?= csrf() ?><button class="utama">Masuk dengan Google</button></form>
-<?php else: ?><p class="pesan gagal">Login Google belum diatur. Isi <code>GOOGLE_CLIENT_ID</code> dan <code>GOOGLE_CLIENT_SECRET</code> di <code>.env</code>.</p><?php endif ?>
-<form method="post" action="login.php"><?= csrf() ?><p><button name="aksi" value="demo">Coba akun demo</button><br><small class="redup">Langsung masuk tanpa akun Google, berisi data contoh.</small></p></form>
-<p class="redup">Belum punya akun? Akun dibuat otomatis saat pertama kali masuk, dengan masa coba Pro <?= HARI_TRIAL ?> hari. Dengan masuk, Anda menyetujui <a href="syarat.php">syarat layanan</a> dan <a href="privasi.php">kebijakan privasi</a>.</p></section>
+<?php if ($google): ?><form method="post" action="login.php"><?= csrf() ?><button class="google lebar-penuh"><svg class="ikon-google" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>Masuk dengan Google</button></form>
+<?php else: ?><p class="pesan gagal">Login Google belum diatur. Hubungi pengelola situs.</p><?php endif ?>
+<div class="atau">atau</div>
+<form method="post" action="login.php"><?= csrf() ?><button class="lebar-penuh" name="aksi" value="demo">Coba akun demo</button><small>Berisi data contoh, tanpa akun Google.</small></form>
+<p class="catatan">Akun baru dibuat otomatis, dengan masa coba Pro <?= HARI_TRIAL ?> hari. Dengan masuk, Anda menyetujui <a href="syarat.php">syarat layanan</a> dan <a href="privasi.php">kebijakan privasi</a>.</p></section>
+<p class="luar"><a href="index.php">Kembali ke halaman depan</a></p>
 <?php kaki();

@@ -20,11 +20,12 @@ if ($bentuk === 'pdf' || $bentuk === 'word') {
 }
 kepala('Laporan', 'laporan');
 ?>
-<form class="saring" method="get">
+<div class="judul"><h1>Laporan</h1><div><button form="saring" name="bentuk" value="pdf"><?= ikon('unduh') ?>Unduh PDF</button><button form="saring" name="bentuk" value="word"><?= ikon('unduh') ?>Unduh Word</button></div></div>
+<form class="saring" id="saring" method="get">
     <label>Dari <input type="month" name="dari" required pattern="20\d\d-\d\d" value="<?= substr($dari, 0, 7) ?>"></label>
     <label>Sampai <input type="month" name="sampai" required pattern="20\d\d-\d\d" value="<?= substr($sampai, 0, 7) ?>"></label>
     <label class="centang"><input type="checkbox" name="tunggakan" <?= isset($_GET['tunggakan']) ? 'checked' : '' ?>> Sertakan daftar tunggakan</label>
-    <button class="utama">Tampilkan</button><button name="bentuk" value="pdf">Unduh PDF</button><button name="bentuk" value="word">Unduh Word</button>
+    <button class="utama">Tampilkan</button>
 </form>
 <section class="kartu laporan"><?= laporanHtml($d) ?></section>
 <?php kaki();

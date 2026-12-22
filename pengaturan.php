@@ -33,16 +33,16 @@ if (dikirim()) {
 kepala($k ? 'Pengaturan' : 'Buat kas', $k ? 'pengaturan' : 'baru');
 ?>
 <h1><?= $k ? 'Pengaturan' : 'Buat kas warga' ?></h1>
-<section class="kartu"><form method="post" class="isian satu"><?= csrf() ?>
+<section class="kartu"><form method="post" class="isian"><?= csrf() ?>
     <label>Nama RT, RW, atau paguyuban<input name="nama" required maxlength="150" placeholder="RT 03 RW 05 Griya Asri" value="<?= h($k['nama'] ?? '') ?>"></label>
     <label>Saldo kas awal<input name="saldo_awal" inputmode="numeric" data-rupiah value="<?= number_format((int) ($k['saldo_awal'] ?? 0), 0, ',', '.') ?>"><small>Uang yang sudah ada sebelum memakai <?= APP_NAMA ?>.</small></label>
     <label>Nama bendahara<input name="bendahara" maxlength="150" value="<?= h($k['bendahara'] ?? $u['nama']) ?>"></label>
     <label>Alamat (boleh kosong)<input name="alamat" maxlength="255" value="<?= h($k['alamat'] ?? '') ?>"></label>
-    <label>Cara warga membayar<textarea name="info_bayar" rows="2" maxlength="500" placeholder="Transfer BCA a.n. Budi, atau tunai ke rumah A-1"><?= h($k['info_bayar'] ?? '') ?></textarea><small>Tampil di pengingat WA dan link pribadi warga.</small></label>
+    <label class="lebar">Cara warga membayar<textarea name="info_bayar" rows="2" maxlength="500" placeholder="Transfer BCA a.n. Budi, atau tunai ke rumah A-1"><?= h($k['info_bayar'] ?? '') ?></textarea><small>Tampil di pengingat WA dan link pribadi warga.</small></label>
     <?php if ($k): ?>
-    <label>Pesan pengingat WA<textarea name="pesan_wa" rows="11" maxlength="2000"><?= h($k['pesan_wa'] ?: PESAN_WA_BAWAAN) ?></textarea><small>Terisi otomatis: {nama} {komunitas} {rincian} {total} {info_bayar} {link}</small></label>
-    <label class="centang"><input type="checkbox" name="publik" <?= $k['publik'] ? 'checked' : '' ?>> Link transparansi kas bisa dibuka warga</label>
+    <label class="lebar">Pesan pengingat WA<textarea name="pesan_wa" rows="11" maxlength="2000"><?= h($k['pesan_wa'] ?: PESAN_WA_BAWAAN) ?></textarea><small>Terisi otomatis: {nama} {komunitas} {rincian} {total} {info_bayar} {link}</small></label>
+    <label class="centang lebar"><input type="checkbox" name="publik" <?= $k['publik'] ? 'checked' : '' ?>> Link transparansi kas bisa dibuka warga</label>
     <?php endif ?>
-    <button class="utama"><?= $k ? 'Simpan pengaturan' : 'Buat kas' ?></button></form></section>
+    <div class="lebar aksi"><button class="utama"><?= $k ? 'Simpan pengaturan' : 'Buat kas' ?></button></div></form></section>
 <?php if ($k): ?><section class="kartu"><h2>Ganti link transparansi</h2><p class="redup">Pakai bila link lama tersebar ke orang yang tidak semestinya.</p><form method="post"><?= csrf() ?><button name="aksi" value="link" data-yakin="Ganti link? Link lama akan mati.">Ganti link</button></form></section><?php endif;
 kaki();

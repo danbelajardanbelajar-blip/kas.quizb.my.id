@@ -47,10 +47,33 @@ document.addEventListener('click', e => {
   e.target.closest('[data-tutup]')?.closest('dialog').close();
 });
 
+// Pengganti confirm(): kalimat pertama menjadi judul, sisanya penjelasan.
+function yakin(tanya, tombol) {
+  return new Promise(selesai => {
+    const [, judul, isi] = tanya.match(/^(.*?\?)\s*(.*)$/s) ?? [, tanya, ''];
+    const d = document.createElement('dialog');
+    d.className = 'modal konfirmasi';
+    d.innerHTML = '<form method="dialog"><h2></h2><p class="redup"></p><div class="aksi"><button value="">Batal</button><button class="bahaya penuh" value="ya"></button></div></form>';
+    d.querySelector('h2').textContent = judul;
+    d.querySelector('p').textContent = isi;
+    d.querySelector('.penuh').textContent = tombol;
+    d.addEventListener('close', () => { selesai(d.returnValue === 'ya'); d.remove(); });
+    document.body.append(d);
+    d.showModal();
+  });
+}
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-yakin],[data-salin],[data-cetak],[data-terkirim]');
   if (!t) return;
-  if (t.dataset.yakin && !confirm(t.dataset.yakin)) e.preventDefault();
+  if (t.dataset.yakin && !t.disetujui) {
+    e.preventDefault();
+    if (await yakin(t.dataset.yakin, t.textContent.trim())) {
+      t.disetujui = true;
+      t.click();
+      t.disetujui = false;
+    }
+    return;
+  }
   if ('cetak' in t.dataset) print();
   if ('terkirim' in t.dataset) t.classList.add('dikirim');
   if ('salin' in t.dataset) {
@@ -60,6 +83,16 @@ document.addEventListener('click', async e => {
     setTimeout(() => { t.textContent = 'Salin'; }, 2000);
   }
 });
+
+// Menu akun menutup saat mengetuk di luar atau menekan Escape.
+const akun = document.querySelector('details.akun');
+if (akun) {
+  document.addEventListener('click', e => { if (!akun.contains(e.target)) akun.open = false; });
+  akun.addEventListener('keydown', e => { if (e.key === 'Escape') { akun.open = false; akun.querySelector('summary').focus(); } });
+}
+const menu = document.querySelector('.menu');
+const kini = menu?.querySelector('[aria-current]');
+if (kini) menu.scrollLeft = kini.offsetLeft - (menu.clientWidth - kini.offsetWidth) / 2;
 
 // Di layar sempit, langsung tampilkan bulan berjalan.
 document.querySelectorAll('.gulir .kini').forEach(k => {

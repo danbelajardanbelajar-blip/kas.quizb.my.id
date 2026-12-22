@@ -127,6 +127,21 @@ function namaBulan(string $d, bool $pendek = false): string
     $n = BULAN[(int) substr($d, 5, 2)];
     return ($pendek ? mb_substr($n, 0, 3) : $n) . ' ' . substr($d, 0, 4);
 }
+/** Ikon garis 24x24; hiasan saja, jadi disembunyikan dari pembaca layar. */
+function ikon(string $nama): string
+{
+    static $gambar = [
+        'bawah' => '<path d="m6 9 6 6 6-6"/>', 'kiri' => '<path d="m15 18-6-6 6-6"/>', 'kanan' => '<path d="m9 18 6-6-6-6"/>',
+        'tambah' => '<path d="M12 5v14M5 12h14"/>', 'tutup' => '<path d="M6 6l12 12M18 6 6 18"/>', 'cek' => '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+        'unduh' => '<path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/>', 'unggah' => '<path d="M12 16V5m-5 5 5-5 5 5M4 20h16"/>',
+        'pesan' => '<path d="M20.5 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.6A8 8 0 1 1 20.5 11.5Z"/>',
+        'cetak' => '<path d="M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z"/>',
+        'warga' => '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3 2.800 3 5.500"/>',
+        'buku' => '<path d="M5 4h14v16H5zM9 4v16M12.500 9H16M12.500 13H16"/>', 'daftar' => '<path d="m4 7 1.500 1.500L8 6M4 16l1.500 1.500L8 15M12 7h8M12 16.500h8"/>',
+        'tautan' => '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700L12 17"/>',
+    ];
+    return '<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">' . $gambar[$nama] . '</svg>';
+}
 function url(string $jalur): string { return rtrim(env('APP_URL', 'http://localhost:8088'), '/') . '/' . $jalur; }
 function sekarang(): string { return date('Y-m-d H:i:s'); }
 function token(): string { return bin2hex(random_bytes(16)); }
@@ -134,9 +149,10 @@ function token(): string { return bin2hex(random_bytes(16)); }
 function berhenti(int $kode, string $pesan): never
 {
     http_response_code($kode);
-    echo '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-        . '<title>' . APP_NAMA . '</title><link rel="stylesheet" href="assets/app.css"><main class="sempit"><section class="kartu"><h1>'
-        . h($pesan) . '</h1><p><a href="index.php">Kembali ke halaman utama</a></p></section></main></html>';
+    echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>' . APP_NAMA . '</title><link rel="icon" href="assets/ikon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/app.css?v=' . filemtime(__DIR__ . '/../assets/app.css') . '"></head>'
+        . '<body><main class="gerbang"><section class="kartu"><img src="assets/ikon.svg" alt="" width="52" height="52"><h1>' . h($pesan)
+        . '</h1><p class="antar">Kode ' . $kode . '</p><a class="tombol utama" href="index.php">Kembali ke halaman utama</a></section></main></body></html>';
     exit;
 }
 

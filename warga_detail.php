@@ -52,14 +52,15 @@ $riwayat = semua('SELECT * FROM pembayaran WHERE warga_id = ? ORDER BY tanggal D
 $link = url('saya.php?t=' . $w['token']);
 kepala($w['nama'], 'warga');
 ?>
+<a class="kembali" href="warga.php"><?= ikon('kiri') ?>Semua warga</a>
 <h1><?= h($w['nama']) ?> <small class="redup"><?= h($w['nomor_rumah']) ?></small></h1>
 <form method="post" action="bayar.php" data-catat><?= csrf() ?><input type="hidden" name="kembali" value="<?= h($sini) ?>">
 <section class="kartu"><h2>Belum dibayar</h2>
-    <?php if (!$tunggak): ?><p>Tidak ada tunggakan.</p><?php else:
+    <?php if (!$tunggak): ?><p><span class="lencana hijau">Lunas</span> Tidak ada tunggakan.</p><?php else:
         $w += ['item' => $tunggak, 'total' => array_sum(array_column($tunggak, 'nominal'))]; ?>
-        <p class="angka merah"><?= rp($w['total']) ?></p>
-        <?php if ($w['no_wa']): ?><p><a class="tombol" target="_blank" rel="noopener" href="<?= h(tautanWa($w['no_wa'], pesanTagihan($k, $w))) ?>">Ingatkan lewat WA</a></p><?php endif ?>
-        <button type="button" data-semua>Pilih semua tunggakan</button>
+        <div class="kepala-kartu"><p class="angka merah"><?= rp($w['total']) ?></p><div class="aksi">
+        <?php if ($w['no_wa']): ?><a class="tombol" target="_blank" rel="noopener" href="<?= h(tautanWa($w['no_wa'], pesanTagihan($k, $w))) ?>"><?= ikon('pesan') ?>Ingatkan lewat WA</a><?php endif ?>
+        <button type="button" data-semua>Pilih semua tunggakan</button></div></div>
     <?php endif;
     $tampil = function (array $daftar, bool $tunggakan) use ($w) { ?>
         <div class="pilihan"><?php foreach ($daftar as $i): ?>
@@ -69,12 +70,12 @@ kepala($w['nama'], 'warga');
     <?php };
     $tampil($tunggak, true);
     if ($depan = array_filter($semua, fn($i) => $i['bulan'] > $ini)): ?>
-        <details><summary>Bayar di muka</summary><?php $tampil($depan, false) ?></details>
+        <details class="lipat"><summary>Bayar di muka<?= ikon('bawah') ?></summary><?php $tampil($depan, false) ?></details>
     <?php endif ?>
 </section><?php bilahCatat() ?></form>
 
 <section class="kartu"><h2>Riwayat pembayaran</h2>
-    <?php if (!$riwayat): ?><p class="redup">Belum ada pembayaran.</p><?php else: ?>
+    <?php if (!$riwayat): ?><?php hampa('buku', 'Belum ada pembayaran', 'Pembayaran yang dicatat akan muncul di sini.') ?><?php else: ?>
     <table><tbody><?php foreach ($riwayat as $r): ?><tr><td><a href="pembayaran.php?id=<?= $r['id'] ?>"><?= tgl($r['tanggal']) ?></a></td><td><?= h($r['metode']) ?></td><td class="kanan"><?= rp($r['total']) ?></td></tr><?php endforeach ?></tbody></table><?php endif ?>
 </section>
 <section class="kartu"><h2>Link pribadi</h2><p class="redup">Siapa pun yang memegang link ini bisa melihat tagihan dan riwayat <?= h($w['nama']) ?>. Kirim hanya ke orangnya.</p>

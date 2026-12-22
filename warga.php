@@ -97,7 +97,7 @@ $aktif = jumlahAktif($kid);
 kepala('Warga', 'warga');
 ?>
 <div class="judul"><h1>Warga <small class="redup"><?= $aktif ?> aktif<?= $k['pro'] ? '' : ' dari ' . BATAS_GRATIS . ' di paket gratis' ?></small></h1>
-<div><button type="button" data-modal="impor">Impor Excel</button><button type="button" class="utama" data-modal="tambah">Tambah warga</button></div></div>
+<div><button type="button" data-modal="impor"><?= ikon('unggah') ?>Impor Excel</button><button type="button" class="utama" data-modal="tambah"><?= ikon('tambah') ?>Tambah warga</button></div></div>
 <?php modalBuka('tambah', 'Tambah warga') ?>
     <form method="post" class="isian satu"><?= csrf() ?>
         <label>Nama<input name="nama" required maxlength="150" autofocus></label>
@@ -108,21 +108,21 @@ kepala('Warga', 'warga');
     </form>
 <?php modalTutup(); modalBuka('impor', 'Impor dari Excel') ?>
     <p class="redup">Kolom: Nama, Nomor Rumah, No WA. Baris pertama dianggap judul.</p>
-    <p><a href="warga.php?contoh=1">Unduh contoh Excel</a></p>
+    <p><a class="tombol kecil" href="warga.php?contoh=1"><?= ikon('unduh') ?>Unduh contoh Excel</a></p>
     <form method="post" enctype="multipart/form-data" class="isian satu"><?= csrf() ?>
         <label>Berkas .xlsx atau .csv<input type="file" name="berkas" accept=".xlsx,.csv" required></label>
         <button class="utama">Impor data</button>
     </form>
 <?php modalTutup() ?>
 <section class="kartu">
-<?php if (!$semua): ?><p class="redup">Belum ada warga. Tekan Tambah warga, atau Impor Excel untuk banyak nama sekaligus.</p><?php else: ?>
-    <label class="cari">Cari warga<input type="search" data-cari="#daftar"></label>
+<?php if (!$semua): ?><?php hampa('warga', 'Belum ada warga', 'Tambahkan satu per satu, atau impor dari Excel untuk banyak nama sekaligus.', '<button type="button" class="utama" data-modal="tambah">Tambah warga</button>') ?><?php else: ?>
+    <label class="cari"><input type="search" data-cari="#daftar" placeholder="Cari nama atau nomor rumah" aria-label="Cari warga"></label>
     <table id="daftar"><thead><tr><th>Rumah</th><th>Nama</th><th class="kanan">Tunggakan</th></tr></thead><tbody>
     <?php foreach ($semua as $w): ?>
-    <tr><td><?= h($w['nomor_rumah']) ?></td><td><a href="warga_detail.php?id=<?= $w['id'] ?>"><?= h($w['nama']) ?></a>
-        <?php if ($w['selesai_bulan']): ?><small class="redup">pindah sejak <?= namaBulan(geserBulan($w['selesai_bulan'], 1)) ?></small><?php endif ?>
-        <?php if (!$w['no_wa']): ?><small class="redup">tanpa WA</small><?php endif ?></td>
-        <td class="kanan"><?= isset($tunggak[$w['id']]) ? '<span class="merah">' . rp($tunggak[$w['id']]) . '</span>' : 'Lunas' ?></td></tr>
+    <tr><td class="redup"><?= h($w['nomor_rumah']) ?></td><td><a class="nama-warga" href="warga_detail.php?id=<?= $w['id'] ?>"><?= h($w['nama']) ?></a>
+        <?php if ($w['selesai_bulan']): ?><span class="lencana">Pindah sejak <?= namaBulan(geserBulan($w['selesai_bulan'], 1)) ?></span><?php endif ?>
+        <?php if (!$w['no_wa']): ?><span class="lencana">Tanpa WA</span><?php endif ?></td>
+        <td class="kanan"><?= isset($tunggak[$w['id']]) ? '<strong class="merah">' . rp($tunggak[$w['id']]) . '</strong>' : '<span class="lencana hijau">Lunas</span>' ?></td></tr>
     <?php endforeach ?></tbody></table>
 <?php endif ?></section>
 <?php kaki();

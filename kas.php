@@ -43,13 +43,12 @@ $kategori = semua('SELECT DISTINCT kategori FROM kas WHERE komunitas_id = ? AND 
 $kategori = array_unique(array_merge(array_column($kategori, 'kategori'), ['Keamanan', 'Kebersihan', 'Perbaikan', 'Kegiatan', 'Sosial', 'Donasi']));
 kepala('Kas', 'kas');
 ?>
-<div class="judul"><h1>Kas <?= namaBulan($bulan) ?></h1><button type="button" class="utama" data-modal="form">Tambah catatan</button></div>
-<nav class="geser" aria-label="Pilih bulan"><a href="kas.php?bulan=<?= substr(geserBulan($bulan, -1), 0, 7) ?>">← <?= namaBulan(geserBulan($bulan, -1), true) ?></a>
-<a href="kas.php?bulan=<?= substr(geserBulan($bulan, 1), 0, 7) ?>"><?= namaBulan(geserBulan($bulan, 1), true) ?> →</a></nav>
+<div class="judul"><h1>Kas</h1><button type="button" class="utama" data-modal="form"><?= ikon('tambah') ?>Tambah catatan</button></div>
+<nav class="geser" aria-label="Pilih bulan"><a href="kas.php?bulan=<?= substr(geserBulan($bulan, -1), 0, 7) ?>" aria-label="<?= namaBulan(geserBulan($bulan, -1)) ?>"><?= ikon('kiri') ?></a><strong><?= namaBulan($bulan) ?></strong><a href="kas.php?bulan=<?= substr(geserBulan($bulan, 1), 0, 7) ?>" aria-label="<?= namaBulan(geserBulan($bulan, 1)) ?>"><?= ikon('kanan') ?></a></nav>
 <dl class="ringkas"><div><dt>Saldo awal</dt><dd><?= rp($d['awal']) ?></dd></div><div><dt>Masuk</dt><dd class="masuk"><?= rp($d['total_masuk']) ?></dd></div><div><dt>Keluar</dt><dd class="keluar"><?= rp($d['total_keluar']) ?></dd></div><div><dt>Saldo akhir</dt><dd><?= rp($d['akhir']) ?></dd></div></dl>
-<section class="kartu"><?php if (!$d['rows']): ?><p class="redup">Belum ada catatan di bulan ini.</p><?php else: ?>
-<table><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="kanan">Nominal</th><th></th></tr></thead><tbody>
-<?php foreach (array_reverse($d['rows']) as $r): ?><tr><td><?= (int) substr($r['tanggal'], 8) ?></td><td><?= h($r['keterangan']) ?><br><small class="redup"><?= h($r['kategori']) ?> · <?= h($r['dicatat_oleh']) ?></small></td>
+<section class="kartu"><?php if (!$d['rows']): ?><?php hampa('buku', 'Belum ada catatan di bulan ini', 'Iuran warga masuk otomatis dari checklist.') ?><?php else: ?>
+<table class="catatan-kas"><thead><tr><th>Tgl</th><th>Keterangan</th><th class="kanan">Nominal</th><th></th></tr></thead><tbody>
+<?php foreach (array_reverse($d['rows']) as $r): ?><tr><td class="redup"><?= (int) substr($r['tanggal'], 8) ?></td><td><?= h($r['keterangan']) ?><br><small class="redup"><?= h($r['kategori']) ?> · <?= h($r['dicatat_oleh']) ?></small></td>
 <td class="kanan <?= $r['jenis'] ?>"><?= $r['jenis'] === 'masuk' ? '+' : '−' ?><?= rp($r['nominal']) ?></td>
 <td class="kanan"><a href="<?= $r['pembayaran_id'] ? 'pembayaran.php?id=' . $r['pembayaran_id'] : h("$sini&id={$r['id']}") ?>"><?= $r['pembayaran_id'] ? 'Bukti' : 'Ubah' ?></a></td></tr><?php endforeach ?>
 </tbody></table><?php endif ?></section>

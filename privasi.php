@@ -4,7 +4,7 @@ require __DIR__ . '/includes/tagihan.php';
 require __DIR__ . '/includes/layout.php';
 kepala('Kebijakan privasi', '', true);
 ?>
-<article class="kartu"><h1>Kebijakan privasi</h1>
+<article class="kartu artikel"><h1>Kebijakan privasi</h1>
 <h2>Data yang disimpan</h2><p>Dari akun Google saat Anda masuk: nama, email, dan alamat foto profil. Dari pengurus: nama warga, nomor rumah, nomor WA, serta catatan iuran dan kas.</p>
 <h2>Siapa yang bisa melihat</h2><ul><li>Data kas dan warga dilihat pemilik akun dan pengurus yang diberi akses.</li><li>Link transparansi menampilkan saldo dan arus kas, tanpa nama pembayar iuran. Keterangan kas yang ditulis pengurus ikut tampil.</li><li>Link pribadi menampilkan tagihan dan riwayat satu warga kepada siapa pun yang memegang link itu.</li></ul>
 <h2>Pihak lain</h2><p>Login dengan Google diproses Google. Pembayaran langganan diproses Midtrans, yang menerima nama pemilik akun dan emailnya. Pengingat WhatsApp dikirim dari WhatsApp pengurus sendiri.</p>

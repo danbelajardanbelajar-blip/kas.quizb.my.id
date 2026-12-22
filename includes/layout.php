@@ -21,9 +21,9 @@ function kepala(string $judul, string $menu = '', bool $publik = false): void
 <body>
 <?php if ($k): ?>
 <header class="atas">
-    <a class="merek" href="dashboard.php"><img src="assets/ikon.svg" alt="" width="28" height="28"><?= h($k['nama']) ?></a>
+    <a class="merek" href="dashboard.php"><img src="assets/ikon.svg" alt="" width="30" height="30"><span><?= h($k['nama']) ?></span></a>
     <details class="akun">
-        <summary><?= h($u['nama']) ?></summary>
+        <summary><span class="inisial" aria-hidden="true"><?= h(mb_strtoupper(mb_substr($u['nama'], 0, 1))) ?></span><span class="nama"><?= h($u['nama']) ?></span><?= ikon('bawah') ?></summary>
         <div>
             <?php $lain = daftarKomunitas($u); if (count($lain) > 1): foreach ($lain as $x): ?>
                 <form method="post" action="pilih.php"><?= csrf() ?><button name="kid" value="<?= $x['id'] ?>"><?= $x['id'] == $k['id'] ? '✓ ' : '' ?><?= h($x['nama']) ?></button></form>
@@ -39,15 +39,18 @@ function kepala(string $judul, string $menu = '', bool $publik = false): void
     </details>
 </header>
 <nav class="menu" aria-label="Menu utama"><?php foreach ($nav as $f => $n): ?><a href="<?= $f ?>.php"<?= $f === $menu ? ' aria-current="page"' : '' ?>><?= $n ?></a><?php endforeach ?></nav>
+<?php elseif ($menu !== 'masuk'): ?>
+<header class="atas garis"><a class="merek" href="index.php"><img src="assets/ikon.svg" alt="" width="30" height="30"><span><?= APP_NAMA ?></span></a>
+<?php if ($u): ?><form method="post" action="logout.php"><?= csrf() ?><button class="kecil">Keluar</button></form><?php endif ?></header>
 <?php endif ?>
-<main<?= $publik || $menu === 'baru' ? ' class="sempit"' : '' ?>>
+<main<?= $menu === 'masuk' ? ' class="gerbang"' : ($publik || $menu === 'baru' ? ' class="sempit"' : '') ?>>
 <?php
     if ($u && akunDemo($u)): ?>
-        <form method="post" action="logout.php" class="pesan"><?= csrf() ?>Ini akun demo berisi data contoh, dan dihapus otomatis setelah <?= JAM_DEMO ?> jam. <button name="masuk" value="1">Pakai akun sendiri</button></form>
+        <form method="post" action="logout.php" class="pesan info"><?= csrf() ?><span>Ini akun demo berisi data contoh, dan dihapus otomatis setelah <?= JAM_DEMO ?> jam.</span><button class="kecil" name="masuk" value="1">Pakai akun sendiri</button></form>
     <?php endif;
     if ($k && terkunci($k)): ?>
-        <p class="pesan gagal">Warga aktif melebihi batas gratis (<?= BATAS_GRATIS ?>), jadi pencatatan baru berhenti sementara. Semua data tetap bisa dilihat.
-        <?php if ($k['milik_saya']): ?><a href="billing.php">Aktifkan Pro</a><?php endif ?></p>
+        <div class="pesan awas"><span>Warga aktif melebihi batas gratis (<?= BATAS_GRATIS ?>), jadi pencatatan baru berhenti sementara. Semua data tetap bisa dilihat.</span>
+        <?php if ($k['milik_saya']): ?><a class="tombol kecil" href="billing.php">Aktifkan Pro</a><?php endif ?></div>
     <?php endif;
     foreach ($_SESSION['pesan'] ?? [] as [$j, $isi]) {
         echo '<p class="pesan ' . h($j) . '" role="status">' . h($isi) . '</p>';
@@ -64,8 +67,13 @@ function kaki(): void
 function modalBuka(string $id, string $judul, string $kembali = ''): void
 {
     ?><dialog class="modal" id="<?= h($id) ?>" aria-labelledby="<?= h($id) ?>-judul"<?= $kembali !== '' ? ' data-kembali="' . h($kembali) . '"' : '' ?>>
-<div class="modal-atas"><h2 id="<?= h($id) ?>-judul"><?= h($judul) ?></h2><button type="button" class="tutup" data-tutup aria-label="Tutup">×</button></div>
+<div class="modal-atas"><h2 id="<?= h($id) ?>-judul"><?= h($judul) ?></h2><button type="button" class="tutup" data-tutup aria-label="Tutup"><?= ikon('tutup') ?></button></div>
 <?php
+}
+/** Tempat kosong: ikon, judul, penjelasan, lalu tombol (HTML) bila ada. */
+function hampa(string $ikon, string $judul, string $isi, string $tombol = ''): void
+{
+    echo '<div class="hampa">' . ikon($ikon) . '<strong>' . h($judul) . '</strong><p>' . h($isi) . "</p>$tombol</div>";
 }
 function modalTutup(): void { echo '</dialog>'; }
 

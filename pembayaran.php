@@ -16,6 +16,7 @@ $wa = "Terima kasih Bapak/Ibu {$p['nama']}. Pembayaran iuran {$k['nama']} sudah 
     . "\n\nTotal: " . rp($p['total']) . "\nTanggal: " . tgl($p['tanggal']) . " ({$p['metode']})\nNo. bukti: {$p['id']}\n\nRiwayat iuran: " . url('saya.php?t=' . $p['token']);
 kepala('Bukti pembayaran', 'checklist');
 ?>
+<a class="kembali" href="checklist.php"><?= ikon('kiri') ?>Checklist</a>
 <section class="kartu bukti">
     <p class="redup"><?= h($k['nama']) ?> · Bukti no. <?= $p['id'] ?></p>
     <h1>Bukti pembayaran iuran</h1>
@@ -25,8 +26,8 @@ kepala('Bukti pembayaran', 'checklist');
     <tfoot><tr><th>Total</th><th class="kanan"><?= rp($p['total']) ?></th></tr></tfoot></table>
 </section>
 <div class="aksi tanpa-cetak">
-    <?php if ($p['no_wa']): ?><a class="tombol utama" target="_blank" rel="noopener" href="<?= h(tautanWa($p['no_wa'], $wa)) ?>">Kirim bukti lewat WA</a><?php endif ?>
-    <button type="button" data-cetak>Cetak</button><a href="checklist.php">Kembali ke checklist</a>
+    <?php if ($p['no_wa']): ?><a class="tombol utama" target="_blank" rel="noopener" href="<?= h(tautanWa($p['no_wa'], $wa)) ?>"><?= ikon('pesan') ?>Kirim bukti lewat WA</a><?php endif ?>
+    <button type="button" data-cetak><?= ikon('cetak') ?>Cetak</button>
     <form method="post"><?= csrf() ?><button class="bahaya" data-yakin="Batalkan pembayaran ini? Uangnya juga dikeluarkan dari kas.">Batalkan pembayaran</button></form>
 </div>
 <?php kaki();

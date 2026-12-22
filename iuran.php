@@ -55,15 +55,15 @@ if (dikirim()) {
 
 kepala('Iuran', 'iuran');
 ?>
-<div class="judul"><h1>Jenis iuran</h1><button type="button" class="utama" data-modal="form">Tambah iuran</button></div>
-<?php if (!$iuran): ?><section class="kartu"><p class="redup">Belum ada iuran. Tekan Tambah iuran untuk membuat yang pertama.</p></section><?php else: ?>
-<section class="kartu"><table>
+<div class="judul"><h1>Jenis iuran</h1><button type="button" class="utama" data-modal="form"><?= ikon('tambah') ?>Tambah iuran</button></div>
+<?php if (!$iuran): ?><section class="kartu"><?php hampa('daftar', 'Belum ada iuran', 'Buat jenis iuran pertama, misalnya Keamanan atau Kebersihan.', '<button type="button" class="utama" data-modal="form">Tambah iuran</button>') ?></section><?php else: ?>
+<section class="kartu"><table class="jenis-iuran">
     <thead><tr><th>Iuran</th><th class="kanan">Nominal</th><th>Periode</th><th></th></tr></thead><tbody>
     <?php foreach ($iuran as $i): $sekali = $i['mulai_bulan'] === $i['selesai_bulan']; ?>
-    <tr><td><?= h($i['nama']) ?><?php if ($i['bebas']): ?><br><small class="redup"><?= count($i['bebas']) ?> warga bebas iuran</small><?php endif ?></td>
+    <tr><td><strong><?= h($i['nama']) ?></strong><?php if ($i['bebas']): ?><br><small class="redup"><?= count($i['bebas']) ?> warga bebas iuran</small><?php endif ?></td>
         <td class="kanan"><?= rp(tarif($i, date('Y-m-01'))) ?></td>
         <td><?= $sekali ? 'Sekali, ' . namaBulan($i['mulai_bulan']) : 'Bulanan sejak ' . namaBulan($i['mulai_bulan']) . ($i['selesai_bulan'] ? ' sampai ' . namaBulan($i['selesai_bulan']) : '') ?></td>
-        <td class="kanan"><a href="iuran.php?id=<?= $i['id'] ?>">Ubah</a></td></tr>
+        <td class="kanan"><a class="tombol kecil" href="iuran.php?id=<?= $i['id'] ?>">Ubah</a></td></tr>
     <?php endforeach ?></tbody></table></section>
 <?php endif ?>
 <?php modalBuka('form', $ubah ? 'Ubah ' . $ubah['nama'] : 'Tambah iuran', $ubah ? 'iuran.php' : '') ?>

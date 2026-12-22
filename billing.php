@@ -31,11 +31,11 @@ kepala('Langganan', 'billing');
 <?php if (($u['pro_sampai'] ?? '') > $sekarang): ?><p class="angka">Pro</p><p>Aktif sampai <?= tgl($u['pro_sampai']) ?>.</p>
 <?php elseif ($u['trial_sampai'] > $sekarang): ?><p class="angka">Masa coba Pro</p><p>Sampai <?= tgl($u['trial_sampai']) ?>. Setelah itu tetap gratis untuk <?= BATAS_GRATIS ?> warga.</p>
 <?php else: ?><p class="angka">Gratis</p><p><?= jumlahAktif((int) $k['id']) ?> dari <?= BATAS_GRATIS ?> warga aktif.</p><?php endif ?></section>
-<?php if (!midtransSiap()): ?><p class="pesan gagal">Pembayaran belum tersedia saat ini.</p><?php endif ?>
-<div class="dua"><?php foreach (PAKET as $kode => $p): ?><section class="kartu paket"><h2><?= $p['nama'] ?></h2><p class="angka"><?= rp($p['harga']) ?></p>
-<p class="redup"><?= $p['hari'] ?> hari<?= $kode === 'tahunan' ? ', hemat ' . rp($hemat) . ' dibanding bulanan' : '' ?></p><p>Warga tanpa batas dan pengurus tambahan.</p>
+<?php if (!midtransSiap()): ?><p class="pesan awas">Pembayaran belum tersedia saat ini.</p><?php endif ?>
+<div class="dua harga"><?php foreach (PAKET as $kode => $p): ?><section class="kartu<?= $kode === 'tahunan' ? ' unggul' : '' ?>"><h2><?= $p['nama'] ?></h2><?php if ($kode === 'tahunan'): ?><span class="lencana ungu">Hemat <?= rp($hemat) ?></span><?php endif ?><p class="angka"><?= rp($p['harga']) ?></p>
+<p>untuk <?= $p['hari'] ?> hari</p><ul><li><?= ikon('cek') ?>Warga tanpa batas</li><li><?= ikon('cek') ?>Bisa menambah pengurus</li></ul>
 <form method="post"><?= csrf() ?><button class="<?= $kode === 'tahunan' ? 'utama' : '' ?>" name="paket" value="<?= $kode ?>"<?= midtransSiap() ? '' : ' disabled' ?>>Pilih <?= $p['nama'] ?></button></form></section><?php endforeach ?></div>
 <p class="redup">Masa aktif ditambahkan setelah sisa masa coba atau Pro Anda. Tidak ada penagihan otomatis.</p>
 <?php if ($riwayat): ?><section class="kartu"><h2>Riwayat pembayaran</h2><table><tbody><?php foreach ($riwayat as $r): ?><tr><td><?= tgl($r['dibuat']) ?><br><small class="redup"><?= h($r['order_id']) ?></small></td><td><?= h(PAKET[$r['paket']]['nama'] ?? $r['paket']) ?></td><td class="kanan"><?= rp($r['jumlah']) ?></td>
-<td class="kanan"><?= $status[$r['status']] ?? h($r['status']) ?><?php if ($r['status'] === 'UNPAID' && $r['checkout_url']): ?><br><a href="<?= h($r['checkout_url']) ?>">Bayar</a><?php endif ?></td></tr><?php endforeach ?></tbody></table></section><?php endif;
+<td class="kanan"><span class="lencana<?= $r['status'] === 'PAID' ? ' hijau' : '' ?>"><?= $status[$r['status']] ?? h($r['status']) ?></span><?php if ($r['status'] === 'UNPAID' && $r['checkout_url']): ?><br><a href="<?= h($r['checkout_url']) ?>">Bayar</a><?php endif ?></td></tr><?php endforeach ?></tbody></table></section><?php endif;
 kaki();
