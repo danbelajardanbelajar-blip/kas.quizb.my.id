@@ -12,7 +12,7 @@ $ca = 'C:\Program Files\Git\mingw64\etc\ssl\certs\ca-bundle.crt'
 if (Test-Path $ca) { $opsi += @('-d', "curl.cainfo=$ca") }
 if (-not (Test-Path "$PSScriptRoot\.env")) {
     (Get-Content "$PSScriptRoot\.env.example") -replace '^DB_DRIVER=.*', 'DB_DRIVER=sqlite' | Set-Content "$PSScriptRoot\.env" -Encoding ascii
-    Write-Host 'Berkas .env dibuat. Daftar akun di http://localhost:8088/login.php?daftar=1'
+    Write-Host 'Berkas .env dibuat. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di sana supaya bisa masuk.'
 }
 Write-Host 'Buka http://localhost:8088  (Ctrl+C untuk berhenti)'
 & $php @opsi -S localhost:8088 -t $PSScriptRoot

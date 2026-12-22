@@ -14,12 +14,12 @@ function buatAkunDemo(): int
 {
     hapusDemoLama();
     if ((int) nilai("SELECT COUNT(*) FROM users WHERE google_id LIKE 'demo-%'") >= MAKS_DEMO) {
-        throw new DomainException('Demo sedang ramai. Coba lagi nanti, atau daftar akun gratis.');
+        throw new DomainException('Demo sedang ramai. Coba lagi nanti, atau masuk dengan Google.');
     }
     $ini = date('Y-m-01');
     $awal = geserBulan($ini, -5);
     [$uid, $kid, $warga, $iuran] = transaksi(function () use ($awal) {
-        // Tanpa username dan password, jadi akun ini hanya bisa dibuka dari sesi yang membuatnya.
+        // Bukan id Google asli, jadi akun ini hanya bisa dibuka dari sesi yang membuatnya.
         q('INSERT INTO users (google_id, email, nama, trial_sampai, dibuat) VALUES (?,?,?,?,?)',
             ['demo-' . token(), '', 'Bendahara Demo', date('Y-m-d H:i:s', time() + (JAM_DEMO + 1) * 3600), sekarang()]);
         $uid = (int) db()->lastInsertId();

@@ -15,7 +15,7 @@ $cap = [[1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 0], [1, 1, 1, 0, 0, 0], [1, 1, 1, 1,
 <main>
 <section class="sampul"><div><h1>Iuran warga tercatat, saldo kas terbuka</h1>
 <p>Tandai siapa yang sudah bayar, ingatkan yang belum lewat WhatsApp, dan bagikan satu link untuk menjawab "uang kas tinggal berapa?"</p>
-<a class="tombol utama" href="<?= $tujuan ?>"><?= $masuk ? 'Buka kas' : 'Mulai gratis' ?></a><p class="redup">Gratis untuk <?= BATAS_GRATIS ?> warga. Cukup daftar dengan username dan password.</p></div>
+<a class="tombol utama" href="<?= $tujuan ?>"><?= $masuk ? 'Buka kas' : 'Mulai gratis' ?></a><p class="redup">Gratis untuk <?= BATAS_GRATIS ?> warga. Cukup masuk dengan akun Google.</p></div>
 <div class="kartu contoh" aria-label="Contoh kartu iuran"><p><strong>Iuran Keamanan</strong><br><span class="redup">RT 03, contoh</span></p><table class="buku"><thead><tr><th></th><?php foreach (array_slice(BULAN, 0, 6) as $b): ?><th><?= mb_substr($b, 0, 3) ?></th><?php endforeach ?></tr></thead><tbody>
 <?php foreach ($nama as $i => $n): ?><tr><th><?= $n ?></th><?php foreach ($cap[$i] as $c): ?><td><?= $c ? '<span class="cap">✓</span>' : '<span class="kotak telat"><span></span></span>' ?></td><?php endforeach ?></tr><?php endforeach ?></tbody></table></div></section>
 <section class="tiga"><div><h2>Checklist per bulan</h2><p>Ketuk bulan yang dibayar, termasuk beberapa bulan sekaligus. Uangnya langsung masuk ke catatan kas.</p></div>

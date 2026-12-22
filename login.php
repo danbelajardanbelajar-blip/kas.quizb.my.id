@@ -2,13 +2,11 @@
 require __DIR__ . '/includes/app.php';
 require __DIR__ . '/includes/tagihan.php';
 require __DIR__ . '/includes/layout.php';
-require __DIR__ . '/includes/akun.php';
 require __DIR__ . '/includes/demo.php';
 if (pengguna()) {
     ke('dashboard.php');
 }
 $gagal = '';
-$daftar = isset($_GET['daftar']);
 $google = env('GOOGLE_CLIENT_ID') !== '';
 function ambilJson(string $alamat, array $opsi): array
 {
@@ -54,34 +52,17 @@ if ($kirim && ($_POST['aksi'] ?? '') === 'demo') {
     } catch (DomainException $e) {
         $gagal = $e->getMessage();
     }
-} elseif ($kirim && ($_POST['aksi'] ?? '') !== 'google') {
-    // Password dibaca apa adanya: spasi di ujung pun bagian dari password.
-    $rahasia = fn(string $k) => is_string($_POST[$k] ?? null) ? $_POST[$k] : '';
-    try {
-        mulaiSesi($daftar
-            ? daftarAkun(teks('nama', 150), teks('username', 100), $rahasia('password'), $rahasia('ulang'))
-            : periksaMasuk(teks('username', 100), $rahasia('password')));
-    } catch (DomainException $e) {
-        $gagal = $e->getMessage();
-    }
 } elseif ($kirim && $google) {
     $_SESSION['oauth'] = bin2hex(random_bytes(16));
     ke('https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query(['client_id' => env('GOOGLE_CLIENT_ID'), 'redirect_uri' => url('login.php'),
         'response_type' => 'code', 'scope' => 'openid email profile', 'state' => $_SESSION['oauth'], 'prompt' => 'select_account']));
 }
-kepala($daftar ? 'Daftar' : 'Masuk', '', true);
+kepala('Masuk', '', true);
 ?>
-<section class="kartu"><div class="tengah"><img src="assets/ikon.svg" alt="" width="56" height="56"><h1><?= $daftar ? 'Daftar' : 'Masuk ke' ?> <?= APP_NAMA ?></h1></div>
+<section class="kartu"><div class="tengah"><img src="assets/ikon.svg" alt="" width="56" height="56"><h1>Masuk ke <?= APP_NAMA ?></h1></div>
 <?php if ($gagal): ?><p class="pesan gagal" role="alert"><?= h($gagal) ?></p><?php endif ?>
-<form method="post" action="login.php<?= $daftar ? '?daftar=1' : '' ?>" class="isian satu"><?= csrf() ?>
-<?php if ($daftar): ?><label>Nama Anda<input name="nama" required maxlength="150" autocomplete="name" value="<?= h(teks('nama', 150)) ?>"></label><?php endif ?>
-<label>Username<input name="username" required maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" value="<?= h(teks('username', 30)) ?>"><?php if ($daftar): ?><small>3 sampai 30 karakter: huruf, angka, titik, atau garis bawah.</small><?php endif ?></label>
-<label>Password<input type="password" name="password" required <?= $daftar ? 'minlength="8" ' : '' ?>maxlength="72" autocomplete="<?= $daftar ? 'new' : 'current' ?>-password"><?php if ($daftar): ?><small>Minimal 8 karakter.</small><?php endif ?></label>
-<?php if ($daftar): ?><label>Ulangi password<input type="password" name="ulang" required minlength="8" maxlength="72" autocomplete="new-password"></label><?php endif ?>
-<button class="utama"><?= $daftar ? 'Buat akun' : 'Masuk' ?></button></form>
-<p><?php if ($daftar): ?>Sudah punya akun? <a href="login.php">Masuk</a><?php else: ?>Belum punya akun? <a href="login.php?daftar=1">Daftar</a><br>
-Lupa password? <?php if ($wa = rapikanWa(env('KONTAK_WA'))): ?><a href="<?= h(tautanWa($wa, 'Saya lupa password ' . APP_NAMA . '. Username saya: ')) ?>">Minta reset lewat WhatsApp</a><?php else: ?>Hubungi admin untuk meresetnya.<?php endif; endif ?></p>
-<?php if (!$daftar): ?><form method="post" action="login.php"><?= csrf() ?><p><button name="aksi" value="demo">Coba akun demo</button><br><small class="redup">Langsung masuk tanpa mendaftar, berisi data contoh.</small></p></form><?php endif ?>
-<?php if ($google): ?><form method="post" action="login.php"><?= csrf() ?><p><button name="aksi" value="google">Masuk dengan Google</button></p></form><?php endif ?>
-<p class="redup">Akun baru mendapat masa coba Pro <?= HARI_TRIAL ?> hari. Dengan <?= $daftar ? 'mendaftar' : 'masuk' ?>, Anda menyetujui <a href="syarat.php">syarat layanan</a> dan <a href="privasi.php">kebijakan privasi</a>.</p></section>
+<?php if ($google): ?><form method="post" action="login.php" class="isian satu"><?= csrf() ?><button class="utama">Masuk dengan Google</button></form>
+<?php else: ?><p class="pesan gagal">Login Google belum diatur. Isi <code>GOOGLE_CLIENT_ID</code> dan <code>GOOGLE_CLIENT_SECRET</code> di <code>.env</code>.</p><?php endif ?>
+<form method="post" action="login.php"><?= csrf() ?><p><button name="aksi" value="demo">Coba akun demo</button><br><small class="redup">Langsung masuk tanpa akun Google, berisi data contoh.</small></p></form>
+<p class="redup">Belum punya akun? Akun dibuat otomatis saat pertama kali masuk, dengan masa coba Pro <?= HARI_TRIAL ?> hari. Dengan masuk, Anda menyetujui <a href="syarat.php">syarat layanan</a> dan <a href="privasi.php">kebijakan privasi</a>.</p></section>
 <?php kaki();

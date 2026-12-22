@@ -33,7 +33,6 @@ function kepala(string $judul, string $menu = '', bool $publik = false): void
             <?php elseif (!array_filter($lain, fn($x) => $x['pemilik_id'] == $u['id'])): ?>
                 <a href="pengaturan.php?baru=1">Buat kas sendiri</a>
             <?php endif ?>
-            <?php if ($u['username'] !== null): ?><a href="akun.php">Ganti password</a><?php endif ?>
             <?php if ($u['is_admin']): ?><a href="admin.php">Panel admin</a><?php endif ?>
             <form method="post" action="logout.php"><?= csrf() ?><button>Keluar</button></form>
         </div>
@@ -44,7 +43,7 @@ function kepala(string $judul, string $menu = '', bool $publik = false): void
 <main<?= $publik || $menu === 'baru' ? ' class="sempit"' : '' ?>>
 <?php
     if ($u && akunDemo($u)): ?>
-        <form method="post" action="logout.php" class="pesan"><?= csrf() ?>Ini akun demo berisi data contoh, dan dihapus otomatis setelah <?= JAM_DEMO ?> jam. <button name="daftar" value="1">Daftar akun sendiri</button></form>
+        <form method="post" action="logout.php" class="pesan"><?= csrf() ?>Ini akun demo berisi data contoh, dan dihapus otomatis setelah <?= JAM_DEMO ?> jam. <button name="masuk" value="1">Pakai akun sendiri</button></form>
     <?php endif;
     if ($k && terkunci($k)): ?>
         <p class="pesan gagal">Warga aktif melebihi batas gratis (<?= BATAS_GRATIS ?>), jadi pencatatan baru berhenti sementara. Semua data tetap bisa dilihat.

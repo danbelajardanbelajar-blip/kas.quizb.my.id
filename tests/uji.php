@@ -10,7 +10,7 @@ putenv("DB_SQLITE=$f");
 putenv('MIDTRANS_SERVER_KEY=kunci-uji');
 putenv('APP_URL=https://contoh.test');
 require __DIR__ . '/../vendor/autoload.php';
-foreach (['app', 'akun', 'tagihan', 'midtrans', 'laporan', 'demo'] as $x) {
+foreach (['app', 'tagihan', 'midtrans', 'laporan', 'demo'] as $x) {
     require __DIR__ . "/../includes/$x.php";
 }
 $n = $gagal = 0;
@@ -106,41 +106,18 @@ cek('expire setelah lunas diabaikan', terapkanStatus($pesanan, ['transaction_sta
 cek('tanda tangan benar', tandaTanganSah($lunas + ['signature_key' => hash('sha512', 'KW-1200150000.00kunci-uji')]), true);
 cek('tanda tangan palsu', tandaTanganSah($lunas + ['signature_key' => 'x']), false);
 
-$id = daftarAkun('Pak Budi', ' Budi.RT3 ', 'rahasia-uji', 'rahasia-uji');
-cek('masuk, huruf besar username diabaikan', periksaMasuk('BUDI.rt3', 'rahasia-uji'), $id);
-cek('password tidak disimpan apa adanya', str_contains(nilai('SELECT password_hash FROM users WHERE id = ?', [$id]), 'rahasia'), false);
-cek('username ganda ditolak', ditolak(fn() => daftarAkun('X', 'budi.rt3', 'rahasia-uji', 'rahasia-uji')), true);
-cek('username berupa email ditolak', ditolak(fn() => daftarAkun('X', 'u1@contoh.test', 'rahasia-uji', 'rahasia-uji')), true);
-cek('password pendek ditolak', ditolak(fn() => daftarAkun('X', 'pendek', '1234567', '1234567')), true);
-cek('password beda ditolak', ditolak(fn() => daftarAkun('X', 'beda', 'rahasia-uji', 'rahasia-lain')), true);
-cek('username tak dikenal ditolak', ditolak(fn() => periksaMasuk('tidakada', 'rahasia-uji')), true);
-$akun = fn() => baris('SELECT * FROM users WHERE id = ?', [$id]);
-cek('akun baru tidak melihat kas orang lain', count(daftarKomunitas($akun())), 0);
-q('INSERT INTO pengurus (komunitas_id, email, dibuat) VALUES (1,?,?)', ['budi.rt3', sekarang()]);
-cek('pengurus lewat username', array_column(daftarKomunitas($akun()), 'id'), [1]);
-for ($i = 0; $i < BATAS_GAGAL_MASUK; $i++) {
-    cek('password salah ditolak', ditolak(fn() => periksaMasuk('budi.rt3', 'salah')), true);
-}
-cek('terkunci setelah berkali-kali salah', ditolak(fn() => periksaMasuk('budi.rt3', 'rahasia-uji')), true);
-q('UPDATE users SET kunci_sampai = ? WHERE id = ?', [date('Y-m-d H:i:s', time() - 1), $id]);
-cek('bisa masuk setelah kunci habis', periksaMasuk('budi.rt3', 'rahasia-uji'), $id);
-
-cek('ganti: password lama salah ditolak', ditolak(fn() => gantiPassword($akun(), 'salah', 'sandi-baru-1', 'sandi-baru-1')), true);
-$sidik = sidikSandi($akun());
-gantiPassword($akun(), 'rahasia-uji', 'sandi-baru-1', 'sandi-baru-1');
-cek('ganti: password baru berlaku', periksaMasuk('budi.rt3', 'sandi-baru-1'), $id);
-cek('ganti: password lama mati', ditolak(fn() => periksaMasuk('budi.rt3', 'rahasia-uji')), true);
-cek('ganti: sesi lama tidak berlaku', sidikSandi($akun()) === $sidik, false);
-q('UPDATE users SET kunci_sampai = ? WHERE id = ?', [$besok, $id]);
-cek('reset: password sementara berlaku dan kunci dibuka', periksaMasuk('budi.rt3', resetPassword($id)), $id);
-cek('reset: akun Google tidak diberi password', resetPassword(1), null);
+q('INSERT INTO users (google_id, email, nama, trial_sampai, dibuat) VALUES (?,?,?,?,?)', ['g3', 'budi@contoh.test', 'Pak Budi', $besok, sekarang()]);
+$budi = baris("SELECT * FROM users WHERE google_id = 'g3'");
+cek('akun baru tidak melihat kas orang lain', count(daftarKomunitas($budi)), 0);
+q('INSERT INTO pengurus (komunitas_id, email, dibuat) VALUES (1,?,?)', ['budi@contoh.test', sekarang()]);
+cek('pengurus lewat email Google', array_column(daftarKomunitas($budi), 'id'), [1]);
 
 $pengguna = (int) nilai('SELECT COUNT(*) FROM users');
 $demo = buatAkunDemo();
 $ud = baris('SELECT * FROM users WHERE id = ?', [$demo]);
 $kd = daftarKomunitas($ud);
 cek('demo: hanya melihat kas contohnya sendiri', array_column($kd, 'pemilik_id'), [$demo]);
-cek('demo: ditandai demo, akun biasa tidak', [akunDemo($ud), akunDemo($akun())], [true, false]);
+cek('demo: ditandai demo, akun biasa tidak', [akunDemo($ud), akunDemo($budi)], [true, false]);
 cek('demo: ada tunggakan contoh', count(daftarTunggakan((int) $kd[0]['id'])), 5);
 cek('demo: saldo', saldo($kd[0]), 1500000 + 52 * 40000 - 750000);
 $demo2 = buatAkunDemo();

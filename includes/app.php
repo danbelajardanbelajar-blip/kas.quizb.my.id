@@ -213,17 +213,18 @@ function ke(string $jalur): never
     exit;
 }
 
-/** Penanda password di sesi: begitu password berubah, sesi lama tidak berlaku lagi. */
-function sidikSandi(array $u): string { return hash('sha256', $u['password_hash'] ?? ''); }
+function mulaiSesi(int $uid): never
+{
+    session_regenerate_id(true);
+    $_SESSION = ['uid' => $uid];
+    ke('dashboard.php');
+}
 
 function pengguna(): ?array
 {
     static $u = false;
     if ($u === false) {
         $u = empty($_SESSION['uid']) ? null : baris('SELECT * FROM users WHERE id = ?', [$_SESSION['uid']]);
-        if ($u && !hash_equals(sidikSandi($u), $_SESSION['sandi'] ?? '')) {
-            $u = null;
-        }
     }
     return $u;
 }
@@ -232,7 +233,7 @@ function akunDemo(array $u): bool { return str_starts_with($u['google_id'] ?? ''
 function tolakDemo(array $u, string $kembali): void
 {
     if (akunDemo($u)) {
-        pesan('gagal', 'Fitur ini tidak tersedia di akun demo. Daftar akun gratis untuk memakainya.');
+        pesan('gagal', 'Fitur ini tidak tersedia di akun demo. Masuk dengan Google untuk memakainya.');
         ke($kembali);
     }
 }
@@ -247,8 +248,8 @@ function proAktif(array $u): bool
 function daftarKomunitas(array $u): array
 {
     return semua('SELECT k.*, p.trial_sampai, p.pro_sampai FROM komunitas k JOIN users p ON p.id = k.pemilik_id
-        WHERE k.pemilik_id = ? OR k.id IN (SELECT komunitas_id FROM pengurus WHERE email IN (?, ?))
-        ORDER BY CASE WHEN k.pemilik_id = ? THEN 0 ELSE 1 END, k.nama', [$u['id'], strtolower($u['email']), $u['username'] ?? '', $u['id']]);
+        WHERE k.pemilik_id = ? OR k.id IN (SELECT komunitas_id FROM pengurus WHERE email = ?)
+        ORDER BY CASE WHEN k.pemilik_id = ? THEN 0 ELSE 1 END, k.nama', [$u['id'], strtolower($u['email']), $u['id']]);
 }
 
 /** Komunitas aktif, selalu diperiksa ulang ke database. */
